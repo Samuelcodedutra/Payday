@@ -1,0 +1,202 @@
+import java.util.Scanner;
+import java.util.ArrayList;
+
+public class FolhadePagamento {
+    public static final double salario_em_comum = 2000.0;
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        ArrayList<Funcionario> listaDosFuncionarios = new ArrayList<>();
+        int escolha;
+
+        do {
+            System.out.println("\n~----> SYSTEM OF PAYDAY <----~");
+            System.out.println("0. Fechar o software");
+            System.out.println("1. Novo funcionário: PADRÃO");
+            System.out.println("2. Novo funcionário: COMISSIONADO");
+            System.out.println("3. Novo funcionário: PRODUÇÃO");
+            System.out.println("4. Criar arquivo da FdP (Folha de pagamento)");
+            System.out.println("~------------------------------~");
+            escolha = sc.nextInt();
+            sc.nextLine();
+
+            switch (escolha) { // pra colocar as opção de número
+                case 1:
+                System.out.println("\n----> Cadastro: STANDARD WORKER <----");
+                // aqui vai os sout de cadastro
+                    String nomeFuncionarioPadrao = leString(sc, "Nome:  ");
+                    String matriculaFuncionarioPadrao = leString(sc, "Matrícula:  ");
+
+                    listaDosFuncionarios.add(new FuncionarioPadrao(nomeFuncionarioPadrao, matriculaFuncionarioPadrao)); //Adiciona naquela lista que fizemos
+                    System.out.println("----> Funcionário cadastrado com SUCESSO :D <----"); //Colocar mensagem de realizado com sucesso
+                    break;
+                case 2:
+                    System.out.println("\n----> Cadastro: COMMISSIONED WORKER <----");
+                    // aqui vai os sout de cadastro
+                    String nomeFuncionarioComissionado = leString(sc, "Nome: ");
+                    String matriculaFuncionarioComissionado = leString(sc, "Matrícula: ");
+                    double vendas = leDoublePositivo(sc, "Valor das vendas: R$ ");
+                    double percentual = leDoublePositivo(sc, "Diga a porcentagem de comissionamento das vendas: (%) ");
+
+                    listaDosFuncionarios.add(new FuncionarioComissionado(nomeFuncionarioComissionado, matriculaFuncionarioComissionado, vendas, percentual)); //Adiciona naquela lista que fizemos
+                    System.out.println("----> Funcionário cadastrado com SUCESSO :D <----"); //Colocar mensagem de realizado com sucesso
+                    break;
+                case 3:
+                    System.out.println("\n----> Cadastro: PRODUCTION WORKER <----");
+                    // aqui vai os sout de cadastro
+                    String nomeFuncionarioProducao = leString(sc, "Nome: ");
+                    String matriculaFuncionarioProducao = leString(sc, "Matrícula: ");
+                    int numeroDePecasVendidas = leIntPositivo(sc, "Quantidade de peças vendidas: ");
+                    double valorDaPeca = leDoublePositivo(sc, "Valor das peças: ");
+
+                    listaDosFuncionarios.add(new FuncionarioProducao(nomeFuncionarioProducao, matriculaFuncionarioProducao, numeroDePecasVendidas, valorDaPeca));
+                    System.out.println("----> Funcionário cadastrado com SUCESSO :D <----"); //Colocar mensagem de realizado com sucesso
+                    break;
+
+                case 4:
+                    System.out.println("~----> Payroll <----~");
+                    System.out.println("total de funcionários: ");
+                    if (listaDosFuncionarios.isEmpty()) { //se a lista está vazia, então mostre
+                        System.out.println("Não há nenhum funcionário ainda");
+                    } else {
+                        for (Funcionario f : listaDosFuncionarios) { // exibir dados de funcionario
+                            f.exibirDados();
+                        }
+                    }
+                    break;
+                case 0:
+                    System.out.println("Acabou aqui, tchau :3");
+                    // sai do menu
+                    break;
+
+                default: //opcao invalida
+                    System.out.println("Não existe essa opção, tente novamente!");
+            }
+        } while (escolha != 0);
+        sc.close(); //fecha
+    }
+
+    public static String leString(Scanner sc, String mensagem) { //Aqui cria o "leString"
+        String texto;
+        do {
+            System.out.print(mensagem);
+            texto = sc.nextLine();
+            if (texto.trim().isEmpty()) {
+                System.out.println(" ");
+            }
+        } while (texto.trim().isEmpty());
+        return texto;
+    }
+
+        public static double leDoublePositivo(Scanner sc, String mensagem) {
+            double valorDaPeca;
+            do {
+                System.out.print(mensagem);
+                valorDaPeca = sc.nextDouble();
+                sc.nextLine();
+                if (valorDaPeca < 0) {
+                    System.out.println("Valor negativo não é permitido!");
+                }
+            } while (valorDaPeca < 0);
+            return valorDaPeca;
+        }
+    public static int leIntPositivo(Scanner sc, String mensagem){
+        int valor;
+        do {
+            System.out.print(mensagem);
+            valor = sc.nextInt();
+            sc.nextLine();
+            if (valor < 0) {
+                System.out.println("Não pode negativo ainda!");
+            }
+        } while (valor < 0);
+        return valor;
+    }
+}
+abstract class Funcionario {
+       protected String nome;
+       protected String matricula;
+
+       public Funcionario(String nome, String matricula) {
+           this.nome = nome;
+           this.matricula = matricula;
+       }
+    //iniciando os métodos que vamos retornar lá em baixo quando formos fazer essas funções
+    public abstract double calculaSalarioFinal();
+    public abstract double getValorExtra();
+    public abstract String getNomeExtra();
+    //classe que faz aparecer os dados quando preciamos
+    public void exibirDados() {
+        System.out.println("Nome: " + this.nome);
+        System.out.println("Matrícula: " + this.matricula);
+        System.out.println("Salário base: " + FolhadePagamento.salario_em_comum);
+        System.out.println(getNomeExtra() + ": " + calculaSalarioFinal());
+        System.out.println("----------------------------");
+    }
+}
+class FuncionarioPadrao extends Funcionario {
+    public FuncionarioPadrao(String nome, String matricula) {
+        super(nome, matricula);
+    }
+
+    @Override
+    public double getValorExtra() {
+        return 0.0;
+    }
+
+    @Override
+    public String getNomeExtra() {
+        return " "; //coloca o menu dos extra ai
+    }
+// override escreve uma regra para uma classe, aqui temos essas três regras
+    @Override
+    public double calculaSalarioFinal() {
+        return FolhadePagamento.salario_em_comum;
+    }
+}
+class FuncionarioProducao extends Funcionario {
+    private int numeroDePecas;
+    private double valorPeca;
+
+public FuncionarioProducao(String nome, String matricula, int numeroDePecas, double valorPeca) {
+        super(nome, matricula);
+        this.numeroDePecas = numeroDePecas;
+        this.valorPeca = valorPeca;
+}
+@Override
+    public double getValorExtra() {
+        return numeroDePecas * valorPeca; //cálculo da produticidade
+}
+@Override
+    public String getNomeExtra() {
+    return "Produção";
+}
+@Override
+    public double calculaSalarioFinal() {
+        return FolhadePagamento.salario_em_comum + getValorExtra(); // calculo dos extra mais a base de salário
+}
+}
+class FuncionarioComissionado extends Funcionario {
+    private double vendas;
+    private double percentual;
+
+    public FuncionarioComissionado(String nome, String matricula, double vendas, double percentual) {
+        super(nome, matricula);
+        this.vendas = vendas;
+        this.percentual = percentual;
+    }
+    @Override
+    public double getValorExtra() {
+        return vendas * percentual;
+    }
+    @Override
+    public String getNomeExtra() {
+        return "Comissão";
+    }
+    @Override
+    public double calculaSalarioFinal() {
+        return FolhadePagamento.salario_em_comum + getValorExtra();
+    }
+}
+
+
